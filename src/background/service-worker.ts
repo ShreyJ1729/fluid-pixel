@@ -11,12 +11,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 async function handleCapture(sendResponse: (response: unknown) => void) {
   try {
-    // Capture the visible tab as a PNG data URL
-    const dataUrl = await chrome.tabs.captureVisibleTab(null as unknown as number, {
-      format: 'png',
-      quality: 100,
-    });
-
     // Get the active tab
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
@@ -36,6 +30,12 @@ async function handleCapture(sendResponse: (response: unknown) => void) {
       sendResponse({ success: false, error: 'Cannot run on browser internal pages' });
       return;
     }
+
+    // Capture the visible tab FIRST (while activeTab permission is fresh)
+    const dataUrl = await chrome.tabs.captureVisibleTab(undefined as unknown as number, {
+      format: 'png',
+      quality: 100,
+    });
 
     // Inject the content script
     await chrome.scripting.executeScript({
@@ -60,7 +60,7 @@ async function handleCapture(sendResponse: (response: unknown) => void) {
 async function handleRecapture(sendResponse: (response: unknown) => void) {
   try {
     // Capture the visible tab and return the data URL directly to the content script
-    const dataUrl = await chrome.tabs.captureVisibleTab(null as unknown as number, {
+    const dataUrl = await chrome.tabs.captureVisibleTab(undefined as unknown as number, {
       format: 'png',
       quality: 100,
     });

@@ -3,6 +3,13 @@ import { InputHandler } from './InputHandler';
 import { Controls, ControlCallbacks } from './Controls';
 import { FluidSimulation } from '../simulation/FluidSimulation';
 
+// Guard against duplicate content script injection
+if ((window as any).__fluidPixelLoaded) {
+  // Already loaded — just listen for new initFluid messages
+} else {
+  (window as any).__fluidPixelLoaded = true;
+}
+
 let overlay: Overlay | null = null;
 let simulation: FluidSimulation | null = null;
 let inputHandler: InputHandler | null = null;
@@ -10,7 +17,7 @@ let controls: Controls | null = null;
 
 function handleResize(): void {
   if (!overlay || !simulation) return;
-  overlay.getCanvas(); // updates canvas dimensions to match new window size
+  overlay.getCanvas();
   simulation.resize();
 }
 
@@ -30,6 +37,7 @@ function cleanup(): void {
   overlay = null;
 }
 
+
 async function recapture(): Promise<void> {
   if (!simulation || !overlay) return;
 
@@ -39,17 +47,19 @@ async function recapture(): Promise<void> {
   overlay.hide();
 
   try {
+    // Small delay to ensure overlay is hidden before capture
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
     const response = await chrome.runtime.sendMessage({ action: 'recaptureTab' });
-    if (response?.imageDataUrl) {
-      overlay.show();
-      overlay.setLoadingText('Updating fluid...');
-      await simulation.updateImage(response.imageDataUrl);
-      overlay.hideLoading();
-    } else {
-      overlay.show();
-      overlay.hideLoading();
-      console.error('[Fluid Pixel] Recapture failed:', response?.error);
+    overlay.show();
+
+    if (!response?.success || !response.imageDataUrl) {
+      throw new Error(response?.error || 'Recapture failed');
     }
+
+    overlay.setLoadingText('Updating fluid...');
+    await simulation.updateImage(response.imageDataUrl);
+    overlay.hideLoading();
   } catch (err) {
     overlay.show();
     overlay.hideLoading();
@@ -82,7 +92,7 @@ async function initFluid(imageDataUrl: string): Promise<void> {
   overlay = new Overlay();
 
   try {
-    // Create canvas and simulation
+    // Create canvas sized to viewport
     const canvas = overlay.getCanvas();
     simulation = new FluidSimulation(canvas);
 
@@ -103,6 +113,9 @@ async function initFluid(imageDataUrl: string): Promise<void> {
       onBrushStrengthChange: (value) => simulation?.setBrushStrength(value),
       onBrushSizeChange: (value) => simulation?.setBrushSize(value),
       onDyePersistenceChange: (value) => simulation?.setDyePersistence(value),
+      onVelocityDissipationChange: (value) => simulation?.setVelocityDissipation(value),
+      onCurlStrengthChange: (value) => simulation?.setCurlStrength(value),
+      onPressureDissipationChange: (value) => simulation?.setPressureDissipation(value),
       onSaveFrame: () => saveFrame(),
     };
 
@@ -110,6 +123,9 @@ async function initFluid(imageDataUrl: string): Promise<void> {
 
     // Hide loading and show simulation
     overlay.hideLoading();
+
+    // Load saved settings from storage
+    await loadAndApplySettings();
 
     // Handle window resize
     window.addEventListener('resize', handleResize);
@@ -121,12 +137,53 @@ async function initFluid(imageDataUrl: string): Promise<void> {
   }
 }
 
+function applySettings(settings: Record<string, any>): void {
+  if (!simulation) return;
+
+  if (settings.quality) {
+    simulation.setQuality(settings.quality);
+  }
+  if (settings.brushStrength !== undefined) {
+    simulation.setBrushStrength(settings.brushStrength / 100);
+  }
+  if (settings.brushSize !== undefined) {
+    simulation.setBrushSize(settings.brushSize / 100);
+  }
+  if (settings.dyePersistence !== undefined) {
+    simulation.setDyePersistence(settings.dyePersistence / 100);
+  }
+  if (settings.velocityDissipation !== undefined) {
+    simulation.setVelocityDissipation(settings.velocityDissipation / 100);
+  }
+  if (settings.curlStrength !== undefined) {
+    simulation.setCurlStrength(settings.curlStrength);
+  }
+  if (settings.pressureDissipation !== undefined) {
+    simulation.setPressureDissipation(settings.pressureDissipation / 100);
+  }
+}
+
+async function loadAndApplySettings(): Promise<void> {
+  try {
+    const result = await chrome.storage.local.get('fluidSettings');
+    if (result.fluidSettings) {
+      applySettings(result.fluidSettings);
+    }
+  } catch {
+    // Settings not available — use defaults
+  }
+}
+
 // Listen for messages from service worker
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.action === 'initFluid' && message.imageDataUrl) {
+  if (message.action === 'initFluid') {
     initFluid(message.imageDataUrl)
       .then(() => sendResponse({ success: true }))
       .catch((err) => sendResponse({ success: false, error: String(err) }));
     return true; // keep channel open for async
+  }
+  if (message.action === 'updateSettings') {
+    applySettings(message.settings);
+    sendResponse({ success: true });
   }
 });
