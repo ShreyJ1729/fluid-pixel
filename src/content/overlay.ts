@@ -11,6 +11,8 @@ export class Overlay {
   // Saved page styles for cleanup
   private savedBodyOverflow = '';
   private savedHtmlOverflow = '';
+  private overflowOverridden = false;
+  private isFullPage = false;
 
   constructor() {
     // Create host element and attach shadow DOM
@@ -44,7 +46,54 @@ export class Overlay {
     this.container.appendChild(this.loadingEl);
     this.shadowRoot.appendChild(this.container);
 
-    document.body.appendChild(this.host);
+    // Append to body unless an ancestor would have transform/filter (which
+    // breaks position:absolute children); in that case mount on documentElement.
+    const mountTarget = this.bodyHasTransformedAncestor()
+      ? document.documentElement
+      : document.body;
+    mountTarget.appendChild(this.host);
+  }
+
+  private bodyHasTransformedAncestor(): boolean {
+    let el: HTMLElement | null = document.body;
+    while (el) {
+      const cs = getComputedStyle(el);
+      if ((cs.transform && cs.transform !== 'none') ||
+          (cs.filter && cs.filter !== 'none') ||
+          (cs.perspective && cs.perspective !== 'none')) {
+        return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  private applyFullPageSize(cssWidth: number, cssHeight: number): void {
+    const dpr = window.devicePixelRatio;
+    const maxDim = 16384;
+    let pixelWidth = cssWidth * dpr;
+    let pixelHeight = cssHeight * dpr;
+
+    if (pixelWidth > maxDim || pixelHeight > maxDim) {
+      const scale = Math.min(maxDim / pixelWidth, maxDim / pixelHeight);
+      pixelWidth = Math.round(pixelWidth * scale);
+      pixelHeight = Math.round(pixelHeight * scale);
+    }
+
+    this.canvas.width = pixelWidth;
+    this.canvas.height = pixelHeight;
+    this.canvas.style.width = cssWidth + 'px';
+    this.canvas.style.height = cssHeight + 'px';
+
+    this.container.style.width = cssWidth + 'px';
+    this.container.style.height = cssHeight + 'px';
+
+    this.host.style.position = 'absolute';
+    this.host.style.top = '0';
+    this.host.style.left = '0';
+    this.host.style.width = cssWidth + 'px';
+    this.host.style.height = cssHeight + 'px';
+    this.host.style.zIndex = '2147483647';
   }
 
   getShadowRoot(): ShadowRoot {
@@ -55,43 +104,19 @@ export class Overlay {
     const dpr = window.devicePixelRatio;
 
     if (pageWidth && pageHeight) {
-      // Full-page mode: canvas covers the entire scrollable page
-      const cssWidth = pageWidth;
-      const cssHeight = pageHeight;
+      this.isFullPage = true;
+      this.canvas.classList.add('fp-canvas--fullpage');
+      this.applyFullPageSize(pageWidth, pageHeight);
 
-      // Cap pixel dimensions to avoid exceeding WebGL limits
-      const maxDim = 16384;
-      let pixelWidth = cssWidth * dpr;
-      let pixelHeight = cssHeight * dpr;
-
-      if (pixelWidth > maxDim || pixelHeight > maxDim) {
-        const scale = Math.min(maxDim / pixelWidth, maxDim / pixelHeight);
-        pixelWidth = Math.round(pixelWidth * scale);
-        pixelHeight = Math.round(pixelHeight * scale);
+      // Ensure scrolling works: save and override overflow on html/body so
+      // the absolutely-positioned host can extend the scrollable area.
+      if (!this.overflowOverridden) {
+        this.savedBodyOverflow = document.body.style.overflow;
+        this.savedHtmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'visible';
+        document.documentElement.style.overflow = 'visible';
+        this.overflowOverridden = true;
       }
-
-      this.canvas.width = pixelWidth;
-      this.canvas.height = pixelHeight;
-
-      // CSS display size covers full page
-      this.canvas.style.width = cssWidth + 'px';
-      this.canvas.style.height = cssHeight + 'px';
-
-      // Size the container to the full page
-      this.container.style.width = cssWidth + 'px';
-      this.container.style.height = cssHeight + 'px';
-
-      // Size the host to the full page so it participates in scroll
-      this.host.style.position = 'absolute';
-      this.host.style.top = '0';
-      this.host.style.left = '0';
-      this.host.style.width = cssWidth + 'px';
-      this.host.style.height = cssHeight + 'px';
-      this.host.style.zIndex = '2147483647';
-
-      // Ensure scrolling works
-      this.savedBodyOverflow = document.body.style.overflow;
-      this.savedHtmlOverflow = document.documentElement.style.overflow;
     } else {
       // Viewport-only mode
       this.canvas.width = window.innerWidth * dpr;
@@ -111,6 +136,11 @@ export class Overlay {
     }
 
     return this.canvas;
+  }
+
+  resize(pageWidth: number, pageHeight: number): void {
+    if (!this.isFullPage) return;
+    this.applyFullPageSize(pageWidth, pageHeight);
   }
 
   setLoadingText(text: string): void {
@@ -146,12 +176,11 @@ export class Overlay {
   }
 
   destroy(): void {
-    // Restore saved overflow styles
-    if (this.savedBodyOverflow !== undefined) {
+    // Restore saved overflow styles only if we actually overrode them
+    if (this.overflowOverridden) {
       document.body.style.overflow = this.savedBodyOverflow;
-    }
-    if (this.savedHtmlOverflow !== undefined) {
       document.documentElement.style.overflow = this.savedHtmlOverflow;
+      this.overflowOverridden = false;
     }
     this.host.remove();
   }

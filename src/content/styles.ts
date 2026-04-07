@@ -23,6 +23,11 @@ export function getOverlayStyles(): string {
       cursor: crosshair;
     }
 
+    .fp-canvas.fp-canvas--fullpage {
+      position: static;
+      inset: auto;
+    }
+
     /* Loading overlay */
     .fp-loading {
       position: fixed;

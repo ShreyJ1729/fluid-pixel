@@ -1,3 +1,5 @@
+import { captureFullPage } from './captureFullPage';
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'captureTab') {
     handleCapture(sendResponse);
@@ -8,6 +10,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 });
+
+async function sendToContent(tabId: number, action: string): Promise<void> {
+  try {
+    await chrome.tabs.sendMessage(tabId, { action });
+  } catch {
+    // Content script may not be wired for this message yet (Unit 5). Tolerate failure.
+  }
+}
 
 async function handleCapture(sendResponse: (response: unknown) => void) {
   try {
@@ -31,17 +41,20 @@ async function handleCapture(sendResponse: (response: unknown) => void) {
       return;
     }
 
-    // Capture the visible tab FIRST (while activeTab permission is fresh)
-    const dataUrl = await chrome.tabs.captureVisibleTab(undefined as unknown as number, {
-      format: 'png',
-      quality: 100,
-    });
-
-    // Inject the content script
+    // Inject the content script first so it can receive prepare/restore messages.
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ['content.js'],
     });
+
+    await sendToContent(tab.id, 'prepareForCapture');
+
+    let dataUrl: string;
+    try {
+      dataUrl = await captureFullPage(tab.id);
+    } finally {
+      await sendToContent(tab.id, 'restoreAfterCapture');
+    }
 
     // Send the captured image to the content script
     await chrome.tabs.sendMessage(tab.id, {
@@ -59,11 +72,20 @@ async function handleCapture(sendResponse: (response: unknown) => void) {
 
 async function handleRecapture(sendResponse: (response: unknown) => void) {
   try {
-    // Capture the visible tab and return the data URL directly to the content script
-    const dataUrl = await chrome.tabs.captureVisibleTab(undefined as unknown as number, {
-      format: 'png',
-      quality: 100,
-    });
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) {
+      sendResponse({ success: false, error: 'No active tab found' });
+      return;
+    }
+
+    await sendToContent(tab.id, 'prepareForCapture');
+
+    let dataUrl: string;
+    try {
+      dataUrl = await captureFullPage(tab.id);
+    } finally {
+      await sendToContent(tab.id, 'restoreAfterCapture');
+    }
 
     sendResponse({ success: true, imageDataUrl: dataUrl });
   } catch (err) {
