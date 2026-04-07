@@ -487,27 +487,40 @@ export class FluidSimulation {
   // -------------------------------------------------------------------------
   // Framebuffers
   // -------------------------------------------------------------------------
+  private computeDims(longEdge: number): { width: number; height: number } {
+    const w = Math.max(1, this.canvas.width);
+    const h = Math.max(1, this.canvas.height);
+    const gl = this.renderer.getContext();
+    const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+    const cap = Math.max(1, Math.min(longEdge, maxTex));
+
+    let width: number;
+    let height: number;
+    if (w >= h) {
+      width = cap;
+      height = Math.max(1, Math.round(cap * (h / w)));
+    } else {
+      height = cap;
+      width = Math.max(1, Math.round(cap * (w / h)));
+    }
+
+    // Proportional downscale if either dimension exceeds MAX_TEXTURE_SIZE.
+    if (width > maxTex || height > maxTex) {
+      const scale = Math.min(maxTex / width, maxTex / height);
+      width = Math.max(1, Math.floor(width * scale));
+      height = Math.max(1, Math.floor(height * scale));
+    }
+    return { width, height };
+  }
+
   private initFramebuffers(): void {
-    const aspectRatio = this.canvas.width / this.canvas.height;
-    const simRes = this.quality.simResolution;
+    const sim = this.computeDims(this.quality.simResolution);
+    this.simWidth = sim.width;
+    this.simHeight = sim.height;
 
-    if (aspectRatio >= 1) {
-      this.simWidth = simRes;
-      this.simHeight = Math.round(simRes / aspectRatio);
-    } else {
-      this.simHeight = simRes;
-      this.simWidth = Math.round(simRes * aspectRatio);
-    }
-
-    // Dye at higher resolution based on quality preset
-    const dyeRes = this.quality.dyeResolution;
-    if (aspectRatio >= 1) {
-      this.dyeWidth = dyeRes;
-      this.dyeHeight = Math.round(dyeRes / aspectRatio);
-    } else {
-      this.dyeHeight = dyeRes;
-      this.dyeWidth = Math.round(dyeRes * aspectRatio);
-    }
+    const dye = this.computeDims(this.quality.dyeResolution);
+    this.dyeWidth = dye.width;
+    this.dyeHeight = dye.height;
 
     const halfFloat = THREE.HalfFloatType;
     const linear = THREE.LinearFilter;
@@ -558,24 +571,55 @@ export class FluidSimulation {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
+        const srcW = img.naturalWidth || img.width;
+        const srcH = img.naturalHeight || img.height;
+
+        // Cap at GL_MAX_TEXTURE_SIZE; scale down proportionally if exceeded.
+        const gl = this.renderer.getContext();
+        const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+        let dstW = srcW;
+        let dstH = srcH;
+        if (dstW > maxTex || dstH > maxTex) {
+          const scale = Math.min(maxTex / dstW, maxTex / dstH);
+          dstW = Math.max(1, Math.floor(dstW * scale));
+          dstH = Math.max(1, Math.floor(dstH * scale));
+        }
+
+        let canvas: HTMLCanvasElement | OffscreenCanvas;
+        if (typeof OffscreenCanvas !== 'undefined') {
+          canvas = new OffscreenCanvas(dstW, dstH);
+        } else {
+          const c = document.createElement('canvas');
+          c.width = dstW;
+          c.height = dstH;
+          canvas = c;
+        }
+        const ctx = canvas.getContext('2d') as
+          | CanvasRenderingContext2D
+          | OffscreenCanvasRenderingContext2D
+          | null;
+
         if (this.screenshotTexture) this.screenshotTexture.dispose();
-        this.screenshotTexture = new THREE.Texture(img);
+
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, dstW, dstH);
+          const imageData = ctx.getImageData(0, 0, dstW, dstH);
+          this.screenshotPixels = imageData.data;
+          this.screenshotWidth = dstW;
+          this.screenshotHeight = dstH;
+
+          // Upload the (possibly downscaled) canvas as the texture source.
+          this.screenshotTexture = new THREE.Texture(canvas as unknown as HTMLCanvasElement);
+        } else {
+          // Fallback: upload original image directly.
+          this.screenshotTexture = new THREE.Texture(img);
+          this.screenshotWidth = srcW;
+          this.screenshotHeight = srcH;
+        }
         this.screenshotTexture.minFilter = THREE.LinearFilter;
         this.screenshotTexture.magFilter = THREE.LinearFilter;
+        this.screenshotTexture.generateMipmaps = false;
         this.screenshotTexture.needsUpdate = true;
-
-        // Store pixel data for efficient color sampling during interaction
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = img.naturalWidth || img.width;
-        tempCanvas.height = img.naturalHeight || img.height;
-        const ctx = tempCanvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0);
-          const imageData = ctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
-          this.screenshotPixels = imageData.data;
-          this.screenshotWidth = tempCanvas.width;
-          this.screenshotHeight = tempCanvas.height;
-        }
 
         resolve();
       };
