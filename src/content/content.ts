@@ -15,9 +15,16 @@ let simulation: FluidSimulation | null = null;
 let inputHandler: InputHandler | null = null;
 let controls: Controls | null = null;
 
+function getPageDimensions(): { width: number; height: number } {
+  const width = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+  const height = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  return { width, height };
+}
+
 function handleResize(): void {
   if (!overlay || !simulation) return;
-  overlay.getCanvas();
+  const { width, height } = getPageDimensions();
+  overlay.getCanvas(width, height);
   simulation.resize();
 }
 
@@ -92,8 +99,9 @@ async function initFluid(imageDataUrl: string): Promise<void> {
   overlay = new Overlay();
 
   try {
-    // Create canvas sized to viewport
-    const canvas = overlay.getCanvas();
+    // Create canvas sized to the full scrollable page
+    const { width: pageWidth, height: pageHeight } = getPageDimensions();
+    const canvas = overlay.getCanvas(pageWidth, pageHeight);
     simulation = new FluidSimulation(canvas);
 
     overlay.setLoadingText('Initializing fluid...');

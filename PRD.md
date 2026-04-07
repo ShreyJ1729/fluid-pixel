@@ -75,14 +75,14 @@ Make the web feel physically reactive. Any page should be convertible into a pla
 ## Features
 
 ### 1. Page capture
-- Capture the currently visible tab using the Chrome tabs capture API.
-- Default to viewport capture in v1.
-- Preserve current scroll position and visible browser state.
-- Offer a “Recapture” control to refresh the source image after page changes.
+- Capture the **entire scrollable document** by scrolling and stitching successive viewport screenshots taken via the Chrome tabs capture API.
+- The resulting image spans the full `scrollWidth` x `scrollHeight` of the document, not just the visible viewport.
+- Preserve and restore the user's original scroll position after capture.
+- Offer a "Recapture" control to refresh the full-page source image after page changes.
 
 ### 2. Simulation overlay
-- Inject a full-screen overlay via content script.
-- Dim or hide the live DOM behind a GPU canvas.
+- Inject a full-document overlay via content script that covers the entire scrollable page (not just the viewport), so the simulation remains visible and interactive at any scroll position.
+- Dim or hide the live DOM behind a GPU canvas sized to the full document.
 - Keep the extension self-contained so the original page is not permanently modified.
 
 ### 3. Screenshot-to-fluid conversion
@@ -262,15 +262,14 @@ Host permissions should be minimized and preferably requested only when needed.
 ## MVP Scope
 
 ### In scope for v1
-- Visible-tab screenshot capture.
-- Full-screen overlay injected on top of current page.
+- Full-page scroll-and-stitch screenshot capture.
+- Full-document overlay injected on top of current page (covers entire scrollable area).
 - Screenshot-seeded fluid dye simulation.
 - Drag-to-create streams and swirls.
 - Basic controls for reset, recapture, pause, quality, and exit.
 - Local-only processing.
 
 ### Out of scope for v1
-- Full-page stitched capture.
 - Built-in video export.
 - Multi-touch gesture tooling.
 - Semantic object-aware fluid segmentation.
