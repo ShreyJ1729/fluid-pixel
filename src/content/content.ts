@@ -2,6 +2,7 @@ import { Overlay } from './overlay';
 import { InputHandler } from './InputHandler';
 import { Controls, ControlCallbacks } from './Controls';
 import { FluidSimulation } from '../simulation/FluidSimulation';
+import { prepareForCapture, restoreAfterCapture } from './pagePrep';
 
 // Guard against duplicate content script injection
 if ((window as any).__fluidPixelLoaded) {
@@ -188,6 +189,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (message.action === 'deactivate') {
     cleanup();
+    sendResponse({ success: true });
+  }
+  if (message.action === 'prepareForCapture') {
+    prepareForCapture();
+    sendResponse({ success: true });
+  }
+  if (message.action === 'restoreAfterCapture') {
+    restoreAfterCapture();
     sendResponse({ success: true });
   }
 });
