@@ -34,11 +34,13 @@ export class InputHandler {
   }
 
   private normalizeCoords(e: PointerEvent): { x: number; y: number } {
+    // Canvas is absolute-positioned in document coordinates, so compute its
+    // document-space offset from the viewport rect plus current scroll.
     const rect = this.canvas.getBoundingClientRect();
-    // getBoundingClientRect returns viewport-relative coords, clientX/Y are also viewport-relative
-    // This correctly handles scroll offsets since both are in the same coordinate space
-    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const offsetX = rect.left + window.scrollX;
+    const offsetY = rect.top + window.scrollY;
+    const x = Math.max(0, Math.min(1, (e.pageX - offsetX) / rect.width));
+    const y = Math.max(0, Math.min(1, (e.pageY - offsetY) / rect.height));
     return { x, y };
   }
 
