@@ -28,13 +28,15 @@ export class InputHandler {
     this.canvas.addEventListener('pointerleave', this.handlePointerUp);
     this.canvas.addEventListener('pointercancel', this.handlePointerUp);
 
-    // Prevent scrolling and context menu on canvas
+    // Prevent touch scrolling on canvas — mouse wheel scrolling still works
     this.canvas.style.touchAction = 'none';
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   private normalizeCoords(e: PointerEvent): { x: number; y: number } {
     const rect = this.canvas.getBoundingClientRect();
+    // getBoundingClientRect returns viewport-relative coords, clientX/Y are also viewport-relative
+    // This correctly handles scroll offsets since both are in the same coordinate space
     const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     return { x, y };

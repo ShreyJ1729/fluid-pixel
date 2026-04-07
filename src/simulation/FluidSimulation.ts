@@ -116,10 +116,11 @@ export class FluidSimulation {
 
   // Tunable parameters
   private brushStrength = 0.5;
-  private brushRadius = 0.3;
+  private brushRadius = 0.00025;
   private dyeDissipation = 1.0;
   private velocityDissipation = 0.98;
   private curlStrength = 30.0;
+  private pressureDissipationValue = 0.8;
 
   // Screenshot pixel data for efficient color sampling
   private screenshotPixels: Uint8ClampedArray | null = null;
@@ -198,8 +199,8 @@ export class FluidSimulation {
   }
 
   setBrushSize(value: number): void {
-    // value 0-1, map to radius
-    this.brushRadius = 0.0005 + value * 0.01;
+    // value 0-1, map to splat radius (used directly in exp(-d/radius))
+    this.brushRadius = 0.00005 + value * 0.002;
   }
 
   resize(): void {
@@ -209,8 +210,24 @@ export class FluidSimulation {
   }
 
   setDyePersistence(value: number): void {
-    // value 0-1, high persistence = no dissipation (pixels stay)
-    this.dyeDissipation = 0.98 + value * 0.02;
+    // Dye is the screenshot — never fade it. Slider is currently a no-op.
+    void value;
+    this.dyeDissipation = 1.0;
+  }
+
+  setVelocityDissipation(value: number): void {
+    // value 0-1 (from slider 80-100%), map to 0.8-1.0 range
+    this.velocityDissipation = 0.8 + value * 0.2;
+  }
+
+  setCurlStrength(value: number): void {
+    // Direct value from slider (0-80)
+    this.curlStrength = value;
+  }
+
+  setPressureDissipation(value: number): void {
+    // value 0-1, stored and used in step()
+    this.pressureDissipationValue = value;
   }
 
   saveFrame(): string {
@@ -516,6 +533,22 @@ export class FluidSimulation {
     this.divergenceFBO = createFBO(this.simWidth, this.simHeight, halfFloat);
     this.curlFBO = createFBO(this.simWidth, this.simHeight, halfFloat);
     this.dye = createDoubleFBO(this.dyeWidth, this.dyeHeight, halfFloat, linear);
+
+    // Clear all FBOs to zero — render targets are uninitialized memory otherwise,
+    // and with autoClear disabled the simulation reads garbage on the first frames.
+    const prevClear = new THREE.Color();
+    this.renderer.getClearColor(prevClear);
+    const prevAlpha = this.renderer.getClearAlpha();
+    this.renderer.setClearColor(0x000000, 0);
+    this.clearFBO(this.velocity.read);
+    this.clearFBO(this.velocity.write);
+    this.clearFBO(this.pressure.read);
+    this.clearFBO(this.pressure.write);
+    this.clearFBO(this.divergenceFBO);
+    this.clearFBO(this.curlFBO);
+    this.clearFBO(this.dye.read);
+    this.clearFBO(this.dye.write);
+    this.renderer.setClearColor(prevClear, prevAlpha);
   }
 
   // -------------------------------------------------------------------------
@@ -577,7 +610,6 @@ export class FluidSimulation {
   // -------------------------------------------------------------------------
   private step(dt: number): void {
     const simTexelSize = new THREE.Vector2(1.0 / this.simWidth, 1.0 / this.simHeight);
-    const dyeTexelSize = new THREE.Vector2(1.0 / this.dyeWidth, 1.0 / this.dyeHeight);
     const aspectRatio = this.canvas.width / this.canvas.height;
 
     // 1. Curl
@@ -613,7 +645,7 @@ export class FluidSimulation {
 
     // 7. Clear pressure
     this.clearMat.uniforms['uTexture'].value = this.pressure.read.texture;
-    this.clearMat.uniforms['value'].value = 0.8; // pressure dissipation
+    this.clearMat.uniforms['value'].value = this.pressureDissipationValue;
     this.blit(this.pressure.write, this.clearMat);
     this.pressure.swap();
 
@@ -633,10 +665,10 @@ export class FluidSimulation {
     this.blit(this.velocity.write, this.gradientMat);
     this.velocity.swap();
 
-    // 10. Advect dye
+    // 10. Advect dye — use simTexelSize since velocity is in sim-grid units
     this.advectMat.uniforms['uVelocity'].value = this.velocity.read.texture;
     this.advectMat.uniforms['uSource'].value = this.dye.read.texture;
-    this.advectMat.uniforms['texelSize'].value = dyeTexelSize;
+    this.advectMat.uniforms['texelSize'].value = simTexelSize;
     this.advectMat.uniforms['dt'].value = dt;
     this.advectMat.uniforms['dissipation'].value = this.dyeDissipation;
     this.blit(this.dye.write, this.advectMat);
@@ -656,11 +688,11 @@ export class FluidSimulation {
       this.splatMat.uniforms['uTarget'].value = this.velocity.read.texture;
       this.splatMat.uniforms['point'].value = new THREE.Vector2(splat.x, 1.0 - splat.y);
       this.splatMat.uniforms['color'].value = new THREE.Vector3(
-        splat.dx * this.brushStrength * 1000.0,
-        -splat.dy * this.brushStrength * 1000.0,
+        splat.dx * this.brushStrength * 5000.0,
+        -splat.dy * this.brushStrength * 5000.0,
         0.0,
       );
-      this.splatMat.uniforms['radius'].value = this.brushRadius * 0.0004;
+      this.splatMat.uniforms['radius'].value = this.brushRadius;
       this.splatMat.uniforms['aspectRatio'].value = aspectRatio;
       this.blit(this.velocity.write, this.splatMat);
       this.velocity.swap();

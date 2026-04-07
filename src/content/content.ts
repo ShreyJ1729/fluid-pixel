@@ -186,4 +186,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     applySettings(message.settings);
     sendResponse({ success: true });
   }
+  if (message.action === 'deactivate') {
+    cleanup();
+    sendResponse({ success: true });
+  }
 });

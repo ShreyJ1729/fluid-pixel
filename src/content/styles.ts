@@ -11,25 +11,21 @@ export function getOverlayStyles(): string {
     }
 
     .fp-container {
-      position: fixed;
-      inset: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
       z-index: 2147483647;
       background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .fp-canvas {
-      width: 100%;
-      height: 100%;
       display: block;
       cursor: crosshair;
     }
 
     /* Loading overlay */
     .fp-loading {
-      position: absolute;
+      position: fixed;
       inset: 0;
       display: flex;
       flex-direction: column;
@@ -46,20 +42,20 @@ export function getOverlayStyles(): string {
     }
 
     .fp-loading-spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid rgba(255,255,255,0.15);
-      border-top-color: #6366f1;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-top-color: rgba(255,255,255,0.5);
       border-radius: 50%;
       animation: fp-spin 0.8s linear infinite;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .fp-loading-text {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      color: rgba(255,255,255,0.7);
-      letter-spacing: 0.02em;
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.04em;
     }
 
     @keyframes fp-spin {
@@ -71,33 +67,28 @@ export function getOverlayStyles(): string {
       position: fixed;
       top: 16px;
       right: 16px;
-      width: 260px;
-      background: rgba(15, 15, 15, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 13px;
-      color: #fff;
+      width: 220px;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
       z-index: 20;
       user-select: none;
-      transition: height 0.25s ease, box-shadow 0.2s ease;
       overflow: hidden;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-    }
-
-    .fp-dock:hover {
-      box-shadow: 0 8px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
     }
 
     .fp-dock-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: 8px 10px;
       cursor: grab;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
     }
 
     .fp-dock-header:active {
@@ -105,43 +96,42 @@ export function getOverlayStyles(): string {
     }
 
     .fp-dock-title {
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 0.02em;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.5);
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .fp-dock-title-icon {
-      width: 14px;
-      height: 14px;
-      background: linear-gradient(135deg, #6366f1, #818cf8);
-      border-radius: 3px;
+      width: 8px;
+      height: 8px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
       flex-shrink: 0;
     }
 
     .fp-collapse-btn {
       background: none;
       border: none;
-      color: rgba(255,255,255,0.5);
+      color: rgba(255,255,255,0.25);
       cursor: pointer;
-      font-size: 12px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      transition: color 0.15s, background 0.15s;
+      font-size: 10px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      transition: color 0.15s;
       line-height: 1;
     }
 
     .fp-collapse-btn:hover {
-      color: #fff;
-      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.6);
     }
 
     .fp-dock-body {
-      padding: 10px 12px 12px;
+      padding: 8px 10px 10px;
       overflow: hidden;
-      transition: opacity 0.2s ease;
     }
 
     .fp-dock-body.fp-collapsed {
@@ -151,46 +141,48 @@ export function getOverlayStyles(): string {
     /* Buttons row */
     .fp-btn-row {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .fp-btn {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: #fff;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
       font-family: inherit;
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 16px;
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 3px;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: border-color 0.15s, color 0.15s;
       white-space: nowrap;
       line-height: 1.2;
+      letter-spacing: 0.02em;
     }
 
     .fp-btn:hover {
-      background: rgba(255,255,255,0.15);
-      border-color: rgba(255,255,255,0.15);
+      border-color: rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.8);
     }
 
     .fp-btn:active {
-      transform: scale(0.96);
+      background: rgba(255,255,255,0.04);
     }
 
     .fp-btn.fp-btn-active {
-      background: rgba(99, 102, 241, 0.35);
-      border-color: rgba(99, 102, 241, 0.5);
+      border-color: rgba(255,255,255,0.3);
+      color: #fff;
     }
 
     .fp-btn.fp-btn-danger {
-      color: #f87171;
+      color: rgba(255,100,100,0.6);
+      border-color: rgba(255,100,100,0.15);
     }
 
     .fp-btn.fp-btn-danger:hover {
-      background: rgba(248, 113, 113, 0.15);
-      border-color: rgba(248, 113, 113, 0.2);
+      color: rgba(255,100,100,0.85);
+      border-color: rgba(255,100,100,0.3);
     }
 
     /* Slider groups */
@@ -207,47 +199,48 @@ export function getOverlayStyles(): string {
       justify-content: space-between;
       align-items: center;
       margin-bottom: 4px;
-      font-size: 11px;
-      color: rgba(255,255,255,0.6);
+      font-size: 10px;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.03em;
     }
 
     .fp-slider-value {
-      color: rgba(255,255,255,0.8);
+      color: rgba(255,255,255,0.55);
       font-variant-numeric: tabular-nums;
-      min-width: 32px;
+      min-width: 28px;
       text-align: right;
     }
 
     /* Quality segmented control */
     .fp-quality-row {
       display: flex;
-      gap: 4px;
-      margin-bottom: 12px;
+      gap: 3px;
+      margin-bottom: 10px;
     }
 
     .fp-quality-btn {
       flex: 1;
-      background: rgba(255,255,255,0.06);
+      background: transparent;
       border: 1px solid rgba(255,255,255,0.08);
-      color: rgba(255,255,255,0.5);
+      color: rgba(255,255,255,0.3);
       font-family: inherit;
-      font-size: 11px;
-      padding: 4px 0;
-      border-radius: 6px;
+      font-size: 10px;
+      padding: 3px 0;
+      border-radius: 3px;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: border-color 0.15s, color 0.15s;
       text-align: center;
+      letter-spacing: 0.03em;
     }
 
     .fp-quality-btn:hover {
-      background: rgba(255,255,255,0.1);
-      color: rgba(255,255,255,0.8);
+      border-color: rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.6);
     }
 
     .fp-quality-btn.fp-active {
-      background: rgba(99, 102, 241, 0.3);
-      border-color: rgba(99, 102, 241, 0.5);
-      color: #fff;
+      border-color: rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.85);
     }
 
     /* Range input styling */
@@ -255,9 +248,9 @@ export function getOverlayStyles(): string {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 4px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 2px;
+      height: 2px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 1px;
       outline: none;
       cursor: pointer;
     }
@@ -265,52 +258,51 @@ export function getOverlayStyles(): string {
     input[type="range"].fp-range::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: #6366f1;
-      border: 2px solid #fff;
+      background: rgba(255,255,255,0.5);
+      border: none;
       cursor: pointer;
-      transition: transform 0.1s;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      transition: background 0.15s;
     }
 
     input[type="range"].fp-range::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
+      background: rgba(255,255,255,0.75);
     }
 
     input[type="range"].fp-range::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: #6366f1;
-      border: 2px solid #fff;
+      background: rgba(255,255,255,0.5);
+      border: none;
       cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
     }
 
     /* Section divider */
     .fp-divider {
       height: 1px;
-      background: rgba(255,255,255,0.06);
-      margin: 10px 0;
+      background: rgba(255,255,255,0.05);
+      margin: 8px 0;
     }
 
     /* Keyboard hint */
     .fp-kbd-hint {
-      font-size: 10px;
-      color: rgba(255,255,255,0.3);
+      font-size: 9px;
+      color: rgba(255,255,255,0.2);
       text-align: center;
       margin-top: 8px;
+      letter-spacing: 0.03em;
     }
 
     .fp-kbd {
       display: inline-block;
-      background: rgba(255,255,255,0.08);
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-family: monospace;
-      font-size: 10px;
+      background: rgba(255,255,255,0.06);
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-family: inherit;
+      font-size: 9px;
       margin: 0 1px;
     }
   `;

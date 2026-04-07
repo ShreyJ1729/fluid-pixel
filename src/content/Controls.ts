@@ -8,6 +8,9 @@ export interface ControlCallbacks {
   onBrushStrengthChange: (value: number) => void;
   onBrushSizeChange: (value: number) => void;
   onDyePersistenceChange: (value: number) => void;
+  onVelocityDissipationChange: (value: number) => void;
+  onCurlStrengthChange: (value: number) => void;
+  onPressureDissipationChange: (value: number) => void;
   onSaveFrame: () => void;
 }
 
@@ -64,7 +67,7 @@ export class Controls {
 
     const title = document.createElement('div');
     title.className = 'fp-dock-title';
-    title.innerHTML = '<div class="fp-dock-title-icon"></div>Fluid Pixel';
+    title.innerHTML = '<div class="fp-dock-title-icon"></div>fluid pixel';
 
     this.collapseBtn = document.createElement('button');
     this.collapseBtn.className = 'fp-collapse-btn';
@@ -137,10 +140,19 @@ export class Controls {
       this.createSlider('Brush Strength', 0.5, (v) => this.callbacks.onBrushStrengthChange(v))
     );
     this.body.appendChild(
-      this.createSlider('Brush Size', 0.5, (v) => this.callbacks.onBrushSizeChange(v))
+      this.createSlider('Brush Size', 0.125, (v) => this.callbacks.onBrushSizeChange(v))
     );
     this.body.appendChild(
       this.createSlider('Dye Persistence', 0.8, (v) => this.callbacks.onDyePersistenceChange(v))
+    );
+    this.body.appendChild(
+      this.createSlider('Velocity Decay', 0.9, (v) => this.callbacks.onVelocityDissipationChange(v))
+    );
+    this.body.appendChild(
+      this.createSlider('Turbulence', 0.375, (v) => this.callbacks.onCurlStrengthChange(v * 80))
+    );
+    this.body.appendChild(
+      this.createSlider('Pressure Decay', 0.8, (v) => this.callbacks.onPressureDissipationChange(v))
     );
 
     // Keyboard hints

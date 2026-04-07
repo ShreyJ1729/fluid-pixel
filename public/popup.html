@@ -12,60 +12,319 @@
     }
 
     body {
-      width: 280px;
-      padding: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #1a1a2e;
-      color: #e0e0e0;
+      width: 260px;
+      padding: 16px;
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      background: #111;
+      color: #ccc;
     }
 
-    h1 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      text-align: center;
-      color: #fff;
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .header-icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .header h1 {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e0e0e0;
+      letter-spacing: 0.04em;
     }
 
     #activate-btn {
       width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
+      padding: 9px 0;
+      border: 1px solid #333;
+      border-radius: 4px;
+      background: transparent;
+      color: #e0e0e0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: border-color 0.15s, color 0.15s;
     }
 
     #activate-btn:hover {
-      opacity: 0.9;
+      border-color: #555;
+      color: #fff;
+    }
+
+    #activate-btn:active {
+      border-color: #666;
+      background: rgba(255,255,255,0.03);
     }
 
     #activate-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    #deactivate-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 0;
+      border: 1px solid #333;
+      border-radius: 4px;
+      background: transparent;
+      color: #e0e0e0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    #deactivate-btn:hover {
+      border-color: #555;
+      color: #fff;
+    }
+
+    #deactivate-btn:disabled {
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
     #status {
-      margin-top: 12px;
-      font-size: 12px;
+      margin-top: 10px;
+      font-size: 11px;
       text-align: center;
-      min-height: 18px;
-      color: #aaa;
+      min-height: 16px;
+      color: #666;
     }
 
     #status.error {
-      color: #ff6b6b;
+      color: #c44;
+    }
+
+    /* Settings panel */
+    .settings-divider {
+      height: 1px;
+      background: #222;
+      margin: 14px 0;
+    }
+
+    .settings-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-bottom: 8px;
+    }
+
+    .settings-toggle span {
+      font-size: 11px;
+      color: #666;
+      letter-spacing: 0.04em;
+    }
+
+    .settings-toggle .arrow {
+      font-size: 9px;
+      color: #444;
+      transition: transform 0.15s;
+    }
+
+    .settings-toggle .arrow.open {
+      transform: rotate(180deg);
+    }
+
+    .settings-body {
+      display: none;
+    }
+
+    .settings-body.open {
+      display: block;
+    }
+
+    .setting-group {
+      margin-bottom: 10px;
+    }
+
+    .setting-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .setting-label span {
+      font-size: 10px;
+      color: #555;
+      letter-spacing: 0.03em;
+    }
+
+    .setting-value {
+      font-size: 10px;
+      color: #888;
+      font-variant-numeric: tabular-nums;
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .quality-row {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .quality-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid #282828;
+      color: #555;
+      font-family: inherit;
+      font-size: 10px;
+      padding: 4px 0;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 0.03em;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .quality-btn:hover {
+      border-color: #444;
+      color: #999;
+    }
+
+    .quality-btn.active {
+      border-color: #555;
+      color: #ccc;
+    }
+
+    input[type="range"].popup-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: #282828;
+      border-radius: 1px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].popup-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #666;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    input[type="range"].popup-range::-webkit-slider-thumb:hover {
+      background: #999;
+    }
+
+    input[type="range"].popup-range::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #666;
+      border: none;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <h1>Fluid Pixel</h1>
-  <button id="activate-btn">Activate Fluid Pixel</button>
+  <div class="header">
+    <img class="header-icon" src="icons/icon-48.png" alt="">
+    <h1>fluid pixel</h1>
+  </div>
+  <button id="activate-btn">activate</button>
+  <button id="deactivate-btn">deactivate</button>
   <div id="status"></div>
+
+  <div class="settings-divider"></div>
+
+  <div class="settings-toggle" id="settings-toggle">
+    <span>Settings</span>
+    <span class="arrow" id="settings-arrow">&#x25BC;</span>
+  </div>
+
+  <div class="settings-body" id="settings-body">
+    <!-- Quality -->
+    <div class="setting-group">
+      <div class="setting-label"><span>Quality</span></div>
+      <div class="quality-row">
+        <button class="quality-btn" data-quality="low">Low</button>
+        <button class="quality-btn active" data-quality="medium">Med</button>
+        <button class="quality-btn" data-quality="high">High</button>
+      </div>
+    </div>
+
+    <!-- Brush Strength -->
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Brush Strength</span>
+        <span class="setting-value" id="brush-strength-val">50%</span>
+      </div>
+      <input type="range" class="popup-range" id="brush-strength" min="0" max="100" value="50">
+    </div>
+
+    <!-- Brush Size -->
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Brush Size</span>
+        <span class="setting-value" id="brush-size-val">13%</span>
+      </div>
+      <input type="range" class="popup-range" id="brush-size" min="0" max="100" value="13">
+    </div>
+
+    <!-- Dye Persistence -->
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Dye Persistence</span>
+        <span class="setting-value" id="dye-persistence-val">80%</span>
+      </div>
+      <input type="range" class="popup-range" id="dye-persistence" min="0" max="100" value="80">
+    </div>
+
+    <!-- Velocity Dissipation -->
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Velocity Dissipation</span>
+        <span class="setting-value" id="velocity-dissipation-val">98%</span>
+      </div>
+      <input type="range" class="popup-range" id="velocity-dissipation" min="80" max="100" value="98">
+    </div>
+
+    <!-- Curl / Turbulence -->
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Turbulence</span>
+        <span class="setting-value" id="curl-strength-val">30</span>
+      </div>
+      <input type="range" class="popup-range" id="curl-strength" min="0" max="80" value="30">
+    </div>
+
+    <!-- Pressure Dissipation -->
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Pressure Dissipation</span>
+        <span class="setting-value" id="pressure-dissipation-val">80%</span>
+      </div>
+      <input type="range" class="popup-range" id="pressure-dissipation" min="0" max="100" value="80">
+    </div>
+  </div>
+
   <script src="popup.js" type="module"></script>
 </body>
 </html>

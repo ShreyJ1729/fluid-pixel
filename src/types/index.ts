@@ -1,10 +1,10 @@
 export interface CaptureMessage {
-  action: 'captureTab' | 'recaptureTab';
+  action: 'captureTab' | 'recaptureTab' | 'captureViewport';
 }
 
 export interface InitFluidMessage {
   action: 'initFluid';
-  imageDataUrl: string;
+  imageDataUrl?: string;
 }
 
 export interface FluidSettings {
