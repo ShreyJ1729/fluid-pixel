@@ -2,7 +2,7 @@
 
 A Chrome extension that transforms any webpage into an interactive fluid simulation. It captures a pixel-perfect screenshot of the **entire scrollable page** and renders it as fluid you can push, swirl, and drag around — at any scroll position.
 
-**Demo:** https://youtu.be/wh0PPs1lGRc
+**Demo:** [https://youtu.be/wh0PPs1lGRc](https://youtu.be/poJvuBJSpiI)
 
 ## How It Works
 
